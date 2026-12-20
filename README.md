@@ -1,10 +1,10 @@
 # 🛡️ AI-Powered Explainable Intrusion Detection System
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue?style=flat-square&logo=python)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange?style=flat-square&logo=scikitlearn)
-![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-red?style=flat-square)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-ff4b4b?style=flat-square&logo=streamlit)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Python]
+![scikit-learn]
+![XGBoost]
+![Streamlit]
+![License]
 
 A network intrusion detection system that combines a 3-model stacking ensemble (Random Forest + XGBoost + Neural Net), a from-scratch explainability layer, and a live-simulation dashboard — trained and evaluated on NSL-KDD, the standard academic benchmark for intrusion detection research.
 
