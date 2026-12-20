@@ -1,79 +1,73 @@
-# 🛡️ AI-Powered Explainable Intrusion Detection System
-
-![Python]
-![scikit-learn]
-![XGBoost]
-![Streamlit]
-![License]
+# AI-Powered Explainable Intrusion Detection System
 
 A network intrusion detection system that combines a 3-model stacking ensemble (Random Forest + XGBoost + Neural Net), a from-scratch explainability layer, and a live-simulation dashboard — trained and evaluated on NSL-KDD, the standard academic benchmark for intrusion detection research.
 
 ---
 
-##  Screenshots
+## Live Alert Feed + Category Breakdown
 
-### Dashboard Overview
-![Dashboard Overview](https://github.com/KP1801/AI-Powered-IDS/blob/main/Screenshots/Dashboard.png)
-![Dashboard Overview](https://github.com/KP1801/AI-Powered-IDS/blob/main/Screenshots/Dashboard-1.png)
+Running stats, color-coded attack feed, and a live category chart.
 
-### Live Alert Feed + Category Breakdown
-> Running stats, color-coded attack feed, and a live category chart
+![Alert Feed]()
 
-![Alert Feed](https://github.com/KP1801/AI-Powered-IDS/blob/main/Screenshots/Alertfeed.png)
+## Feature-Contribution Explanation
 
-### Feature-Contribution Explanation
-> Every alert shows which features pushed the model toward "attack" (red) or "normal" (blue)
+Every alert shows which features pushed the model toward "attack" (red) or "normal" (blue).
 
-![Explanation Chart](https://github.com/KP1801/AI-Powered-IDS/blob/main/Screenshots/Explanation%20chart.png)
+![Explanation Chart]()
 
-*(Run `streamlit run dashboard/app.py`, click ▶ Play, and save your own screenshots into `screenshots/` to replace these placeholders.)*
+*Run `streamlit run dashboard/app.py`, click ▶ Play, and save your own screenshots into `screenshots/` to replace these placeholders.*
 
 ---
 
 ## How It Works
 
-```
+```text
 Raw NSL-KDD Traffic (41 fields per connection)
-             │
-             ▼
-┌───────────────────────────────┐
-│        Preprocessing          │
-│  Encode categoricals + scale  │
-└───────────────┬────────────────┘
-                ▼
-┌────────────────────────────────────────┐
-│           Stacking Ensemble             │
-│  Random Forest · XGBoost · Neural Net   │
-│         └── Logistic Regression ──┘     │
-│               (meta-learner)            │
-└─────────┬───────────────────┬───────────┘
-          │                   │
-          ▼                   ▼
-┌──────────────────┐  ┌──────────────────────┐
-│  Verdict + Class  │  │  Feature Explanation │
-│ attack/normal +   │  │  pure NumPy decision- │
-│ DoS/Probe/R2L/U2R │  │  path attribution     │
-└─────────┬──────────┘  └──────────┬───────────┘
-          │                        │
-          └───────────┬────────────┘
-                       ▼
-        ┌───────────────────────────────┐
-        │     Streamlit Live Dashboard   │
-        │      http://localhost:8501     │
-        └───────────────────────────────┘
+                    |
+                    v
+       +-----------------------------+
+       |        Preprocessing        |
+       |  Encode categoricals + scale|
+       +--------------+--------------+
+                      |
+                      v
+       +----------------------------------------+
+       |           Stacking Ensemble             |
+       |  Random Forest · XGBoost · Neural Net   |
+       |         Logistic Regression             |
+       |             (meta-learner)              |
+       +------------------+---------------------+
+                          |
+               +----------+----------+
+               |                     |
+               v                     v
+       +------------------+  +----------------------+
+       | Verdict + Class  |  | Feature Explanation  |
+       | attack/normal +  |  | pure NumPy decision- |
+       | DoS/Probe/R2L/U2R|  | path attribution     |
+       +--------+---------+  +----------+-----------+
+                |                       |
+                +-----------+-----------+
+                            |
+                            v
+              +-------------------------------+
+              |     Streamlit Live Dashboard   |
+              |      http://localhost:8501     |
+              +-------------------------------+
 ```
 
 ---
 
 ## Features
 
-- **3-Model Stacking Ensemble** — Random Forest + XGBoost + Neural Net (MLP), combined by a Logistic Regression meta-learner instead of relying on a single algorithm
-- **Two-Stage Classification** — a fast binary filter (attack vs. normal) followed by a multi-class model that identifies the attack category
-- **4 Attack Categories** — DoS, Probe, R2L (Remote-to-Local), and U2R (User-to-Root), grouped from 22+ raw NSL-KDD attack labels
-- **From-Scratch Explainability** — every alert reports which features drove the decision and by how much, implemented in pure Python/NumPy with no `shap`/`numba` dependency, so it runs on locked-down machines where native compiled extensions get blocked by Application Control policies
-- **Live-Simulation Dashboard** — Streamlit app that replays real held-out NSL-KDD test traffic with running stats, a color-coded alert feed, a category breakdown chart, and a live explanation panel
-- **Adversarial Robustness Testing** — a black-box perturbation search that measures how easily an attacker could evade detection by tweaking attacker-controllable features
-- **Offline-Friendly** — falls back to a synthetic, schema-matched dataset if the real NSL-KDD mirror is unreachable
+- **3-Model Stacking Ensemble** — Random Forest + XGBoost + Neural Net (MLP), combined by a Logistic Regression meta-learner instead of relying on a single algorithm.
+- **Two-Stage Classification** — a fast binary filter (attack vs. normal) followed by a multi-class model that identifies the attack category.
+- **4 Attack Categories** — DoS, Probe, R2L (Remote-to-Local), and U2R (User-to-Root), grouped from 22+ raw NSL-KDD attack labels.
+- **From-Scratch Explainability** — every alert reports which features drove the decision and by how much, implemented in pure Python/NumPy with no `shap`/`numba` dependency, so it runs on locked-down machines where native compiled extensions get blocked by Application Control policies.
+- **Live-Simulation Dashboard** — Streamlit app that replays real held-out NSL-KDD test traffic with running stats, a color-coded alert feed, a category breakdown chart, and a live explanation panel.
+- **Adversarial Robustness Testing** — a black-box perturbation search that measures how easily an attacker could evade detection by tweaking attacker-controllable features.
+- **Offline-Friendly** — falls back to a synthetic, schema-matched dataset if the real NSL-KDD mirror is unreachable.
 
 ---
 
@@ -82,7 +76,7 @@ Raw NSL-KDD Traffic (41 fields per connection)
 From an actual run of this project, evaluated on the official NSL-KDD test set (`KDDTest+`), which deliberately includes attack variants not seen during training:
 
 | Metric | Binary (attack vs. normal) | Multi-class (attack category) |
-|---|---|---|
+|---|---:|---:|
 | Accuracy | 80.6% | 74.4% |
 | Precision (weighted) | 85.2% | 86.4% |
 | Recall (weighted) | 80.6% | 74.4% |
@@ -91,7 +85,7 @@ From an actual run of this project, evaluated on the official NSL-KDD test set (
 **Per-category breakdown:**
 
 | Category | Precision | Recall | F1 | Support |
-|---|---|---|---|---|
+|---|---:|---:|---:|---:|
 | Normal | 0.79 | 0.90 | 0.84 | 9,711 |
 | DoS | 0.96 | 0.82 | 0.89 | 7,458 |
 | Probe | 0.81 | 0.68 | 0.74 | 2,421 |
@@ -101,7 +95,7 @@ From an actual run of this project, evaluated on the official NSL-KDD test set (
 **Adversarial robustness check** (300 known attacks, bounded feature perturbation):
 
 | Metric | Value |
-|---|---|
+|---|---:|
 | Caught by model (baseline) | 222 / 300 (74.0% recall) |
 | Evaded via bounded perturbation | 117 / 222 (52.7%) |
 | Recall after adversarial attempt | 35.0% |
@@ -110,27 +104,27 @@ From an actual run of this project, evaluated on the official NSL-KDD test set (
 
 ---
 
-##  Project Structure
+## Project Structure
 
-```
+```text
 ai-powered-ids/
 ├── data/
 │   └── download_data.py        # downloads NSL-KDD (offline synthetic fallback)
 ├── src/
-│   ├── utils.py                 # dataset schema, attack-category mapping
-│   ├── preprocess.py            # encoding + scaling pipeline
-│   ├── ensemble_model.py        # stacking classifier definition
-│   ├── train.py                 # trains + evaluates both models
-│   ├── predict.py                # clean inference interface
-│   ├── explain.py                # pure Python/NumPy explanation layer
-│   └── adversarial_test.py       # robustness evaluation
+│   ├── utils.py                # dataset schema, attack-category mapping
+│   ├── preprocess.py           # encoding + scaling pipeline
+│   ├── ensemble_model.py       # stacking classifier definition
+│   ├── train.py                # trains + evaluates both models
+│   ├── predict.py              # clean inference interface
+│   ├── explain.py               # pure Python/NumPy explanation layer
+│   └── adversarial_test.py     # robustness evaluation
 ├── dashboard/
-│   └── app.py                    # Streamlit live-simulation dashboard
+│   └── app.py                  # Streamlit live-simulation dashboard
 ├── tests/
-│   └── test_pipeline.py          # pytest suite
-├── screenshots/                  # dashboard screenshots (add your own)
-├── models/                       # trained models + metrics (gitignored, generated)
-├── .github/workflows/ci.yml      # GitHub Actions test workflow
+│   └── test_pipeline.py        # pytest suite
+├── screenshots/                # dashboard screenshots (add your own)
+├── models/                     # trained models + metrics (gitignored, generated)
+├── .github/workflows/ci.yml    # GitHub Actions test workflow
 ├── requirements.txt
 ├── TROUBLESHOOTING.md
 └── README.md
@@ -138,15 +132,17 @@ ai-powered-ids/
 
 ---
 
-##  Quick Start
+## Quick Start
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/YOUR_USERNAME/ai-powered-ids.git
 cd ai-powered-ids
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 python -m venv venv
 source venv/bin/activate      # Windows: venv\Scripts\activate
@@ -154,17 +150,20 @@ pip install -r requirements.txt
 ```
 
 ### 3. Download the Dataset
+
 ```bash
 python data/download_data.py
 ```
 
 ### 4. Train the Models
+
 ```bash
 python src/train.py
 # ~6-8 minutes on a typical laptop CPU
 ```
 
 ### 5. Launch the Dashboard
+
 ```bash
 streamlit run dashboard/app.py
 # Open http://localhost:8501
@@ -172,7 +171,7 @@ streamlit run dashboard/app.py
 
 ---
 
-##  Testing It Out
+## Testing It Out
 
 ```bash
 # Run the automated test suite
@@ -199,7 +198,7 @@ In the dashboard, use **▶ Play** for continuous playback or **⏭ Step one row
 
 ---
 
-##  ML Models Used
+## ML Models Used
 
 | Model | Purpose |
 |---|---|
@@ -209,6 +208,7 @@ In the dashboard, use **▶ Play** for continuous playback or **⏭ Step one row
 | Logistic Regression | Meta-learner — combines the three base learners' out-of-fold predictions |
 
 **Attack categories classified:**
+
 - `DoS` — Denial of Service (neptune, smurf, back, teardrop, ...)
 - `Probe` — surveillance / port scanning (satan, nmap, portsweep, ...)
 - `R2L` — Remote-to-Local unauthorized access (guess_passwd, ftp_write, ...)
@@ -216,7 +216,7 @@ In the dashboard, use **▶ Play** for continuous playback or **⏭ Step one row
 
 ---
 
-##  Configuration
+## Configuration
 
 The dashboard's sidebar exposes runtime controls — no environment variables or config files needed:
 
@@ -230,7 +230,7 @@ The dashboard's sidebar exposes runtime controls — no environment variables or
 
 ---
 
-##  Tech Stack
+## Tech Stack
 
 | Category | Tools |
 |---|---|
@@ -243,7 +243,7 @@ The dashboard's sidebar exposes runtime controls — no environment variables or
 
 ---
 
-##  Notes & Limitations
+## Notes & Limitations
 
 - **This is a simulation, not a live sensor.** The dashboard replays real, historical NSL-KDD test traffic from a saved CSV/array — it is not watching live packets on your network. See the README's "Future Work" for what a live `scapy`/`pyshark` version would need.
 - **`models/` starts empty on purpose.** Always train locally with `python src/train.py` rather than copying `.pkl` files between machines — scikit-learn does not guarantee pickled models load correctly across different library versions. See `TROUBLESHOOTING.md`.
@@ -251,25 +251,26 @@ The dashboard's sidebar exposes runtime controls — no environment variables or
 
 ---
 
-##  Future Work
+## Future Work
 
-- **Class imbalance for R2L/U2R** — SMOTE, class-weighted focal loss, or a dedicated anomaly-detection second stage (e.g. Isolation Forest)
-- **Real packet capture input** — swap the CSV replay for a live `scapy`/`pyshark` feature extractor with the same 41-feature schema
-- **Model drift monitoring** — track live-accuracy-vs-ground-truth over time and trigger retraining alerts
+- **Class imbalance for R2L/U2R** — SMOTE, class-weighted focal loss, or a dedicated anomaly-detection second stage (e.g. Isolation Forest).
+- **Real packet capture input** — swap the CSV replay for a live `scapy`/`pyshark` feature extractor with the same 41-feature schema.
+- **Model drift monitoring** — track live-accuracy-vs-ground-truth over time and trigger retraining alerts.
 
 ---
 
-##  License
+## License
 
 MIT License — free to use, modify, and distribute. The NSL-KDD dataset is a public research benchmark, freely available for academic and research use.
 
 ---
 
-##  Author
+## Author
 
 **Your Name**
-- GitHub: [@KP1801](https://github.com/KP1801)
-- Email: kirtipainkra.18@gmail.com
+
+- GitHub:(https://github.com/kavilaxtech)
+
 
 ---
 
