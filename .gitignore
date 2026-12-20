@@ -1,0 +1,37 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary and log files
+*.log
+*.tmp
+.pytest_cache/
+
+# Dataset files (large; downloadable using data/download_data.py)
+data/*.txt
+data/*.csv
+
+# Model artifacts
+# Keep trained models for Streamlit Cloud deployment.
+# Do not ignore .pkl or .npy files in models/.
+
+# Keep model folder structure
+!models/.gitkeep
+
+# Keep demo and evaluation files
+!models/metrics.json
+!models/demo_traffic_sample.csv
